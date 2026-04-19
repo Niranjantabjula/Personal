@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Daily Mission — Vikku's Future</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&display=swap');
+:root{
+  --bg:#0a0c10;--surface:#111318;--border:#1e2330;
+  --aws:#ff9900;--job:#00d4ff;--trade:#00ff88;
+  --yoga:#c084fc;--gym:#fb7185;--family:#fbbf24;
+  --other:#a8edea;--danger:#ff4466;--text:#e8eaf0;--muted:#4a5168;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;min-height:100vh;padding:16px 14px 100px;background-image:radial-gradient(ellipse at 20% 10%,rgba(255,153,0,.05) 0%,transparent 50%),radial-gradient(ellipse at 80% 90%,rgba(0,212,255,.04) 0%,transparent 50%);}
+
+/* HEADER */
+.header{text-align:center;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+.header h1{font-size:20px;font-weight:700;letter-spacing:3px;text-transform:uppercase;background:linear-gradient(90deg,var(--aws),var(--job));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.date-display{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);margin-top:4px;letter-spacing:2px;}
+
+/* PROMISE */
+.promise-banner{background:linear-gradient(135deg,rgba(251,191,36,.08),rgba(255,153,0,.06));border:1px solid rgba(251,191,36,.25);border-radius:10px;padding:11px 14px;margin-bottom:14px;text-align:center;}
+.promise-name{font-size:18px;font-weight:700;color:var(--family);letter-spacing:3px;text-transform:uppercase;}
+.promise-sub{font-size:11px;color:var(--muted);margin-top:3px;letter-spacing:1px;}
+
+/* TABS */
+.tabs{display:flex;gap:5px;margin-bottom:14px;overflow-x:auto;pb:4px;}
+.tab{flex:1;min-width:52px;padding:8px 2px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--muted);font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;text-align:center;transition:all .2s;white-space:nowrap;}
+.tab.active{background:rgba(255,153,0,.08);border-color:var(--aws);color:var(--aws);}
+
+/* PROGRESS */
+.progress-section{margin-bottom:14px;}
+.progress-label{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+.progress-track{height:5px;background:var(--border);border-radius:10px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--yoga),var(--aws),var(--job),var(--trade));transition:width .4s ease;}
+
+/* STREAKS */
+.streak-row{display:flex;gap:6px;margin-bottom:14px;}
+.streak-card{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 4px;text-align:center;}
+.streak-num{font-size:22px;font-weight:700;font-family:'Share Tech Mono',monospace;line-height:1;}
+.streak-label{font-size:8px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:2px;}
+.s-yoga .streak-num{color:var(--yoga);}
+.s-aws .streak-num{color:var(--aws);}
+.s-job .streak-num{color:var(--job);}
+.s-trade .streak-num{color:var(--trade);}
+
+/* ALL DONE */
+.all-done{display:none;text-align:center;padding:16px;background:linear-gradient(135deg,rgba(251,191,36,.06),rgba(0,255,136,.06));border:1px solid rgba(251,191,36,.2);border-radius:12px;margin-bottom:14px;}
+.all-done.show{display:block;}
+.all-done-emoji{font-size:30px;margin-bottom:5px;}
+.all-done-text{font-size:14px;font-weight:700;color:var(--family);letter-spacing:2px;}
+.all-done-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+
+/* PANELS */
+.panel{display:none;}.panel.active{display:block;}
+
+/* TIMELINE */
+.timeline-wrap{margin-bottom:8px;}
+.time-block{display:flex;gap:8px;margin-bottom:3px;align-items:stretch;}
+.time-col{width:60px;flex-shrink:0;font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--muted);padding-top:12px;text-align:right;line-height:1.4;}
+.time-line{width:2px;background:var(--border);flex-shrink:0;border-radius:2px;position:relative;min-height:52px;}
+.time-line::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--border);position:absolute;top:12px;left:-2.5px;}
+.time-block.done-block .time-line{background:rgba(0,255,136,.3);}
+.time-block.done-block .time-line::before{background:var(--trade);}
+.block-card{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 11px;margin-bottom:7px;display:flex;align-items:center;gap:8px;transition:all .15s;}
+.block-card:active{opacity:.85;}
+.block-icon{font-size:17px;flex-shrink:0;}
+.block-info{flex:1;min-width:0;}
+.block-title{font-size:13px;font-weight:700;line-height:1.2;}
+.block-desc{font-size:9px;color:var(--muted);margin-top:1px;font-family:'Share Tech Mono',monospace;}
+.alarm-link{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:9px;font-family:'Share Tech Mono',monospace;color:var(--muted);text-decoration:none;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:4px;padding:2px 7px;cursor:pointer;}
+.alarm-link:active{background:rgba(255,255,255,.08);}
+.alarm-link.ringing{color:var(--aws);border-color:rgba(255,153,0,.3);}
+.block-right{display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0;}
+.block-check{width:24px;height:24px;border-radius:6px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;transition:all .2s;user-select:none;}
+.time-block.done-block .block-card{border-color:rgba(0,255,136,.15);background:rgba(0,255,136,.03);}
+.time-block.done-block .block-check{background:var(--trade);border-color:var(--trade);color:#000;}
+.time-block.done-block .block-title{color:var(--muted);text-decoration:line-through;}
+.type-yoga .block-title{color:var(--yoga);}
+.type-aws .block-title{color:var(--aws);}
+.type-family .block-title{color:var(--family);}
+.type-gym .block-title{color:var(--gym);}
+.type-job .block-title{color:var(--job);}
+.type-trade .block-title{color:var(--trade);}
+.type-other .block-title{color:var(--other);}
+
+/* OTHER TASKS */
+.other-section{background:var(--surface);border:1px solid rgba(168,237,234,.2);border-radius:12px;margin-bottom:14px;overflow:hidden;}
+.other-header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border);}
+.other-title{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--other);}
+.add-task-btn{background:rgba(168,237,234,.08);border:1px solid rgba(168,237,234,.2);color:var(--other);font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:700;padding:5px 10px;border-radius:6px;cursor:pointer;letter-spacing:1px;}
+.other-task-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.03);}
+.other-task-item:last-child{border-bottom:none;}
+.other-check{width:19px;height:19px;border-radius:5px;border:2px solid rgba(168,237,234,.3);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;cursor:pointer;transition:all .2s;}
+.other-task-item.done .other-check{background:var(--other);border-color:var(--other);color:#000;}
+.other-task-text{flex:1;font-size:13px;font-weight:600;cursor:pointer;}
+.other-task-item.done .other-task-text{color:var(--muted);text-decoration:line-through;}
+.other-del{font-size:14px;color:var(--muted);cursor:pointer;padding:2px 4px;}
+.other-empty{padding:14px;font-size:12px;color:var(--muted);font-family:'Share Tech Mono',monospace;text-align:center;}
+.other-input-row{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--border);}
+.other-input{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:13px;padding:7px 10px;outline:none;}
+.other-input::placeholder{color:var(--muted);}
+.other-add-btn{background:rgba(168,237,234,.1);border:1px solid rgba(168,237,234,.2);color:var(--other);font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;padding:7px 12px;border-radius:6px;cursor:pointer;}
+
+/* FOCUS SECTIONS */
+.section{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:12px;overflow:hidden;}
+.section-header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border);}
+.section-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.section-title{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;flex:1;}
+.section-badge{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);}
+.task-list{padding:4px 0;}
+.task-item{display:flex;align-items:center;gap:10px;padding:9px 14px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.03);}
+.task-item:last-child{border-bottom:none;}
+.task-check{width:19px;height:19px;border-radius:5px;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;transition:all .2s;}
+.task-text{font-size:13px;font-weight:600;flex:1;}
+.task-sub{font-size:9px;color:var(--muted);font-weight:400;display:block;margin-top:1px;font-family:'Share Tech Mono',monospace;}
+.task-item.done .task-text{color:var(--muted);text-decoration:line-through;}
+.aws-task.done .task-check{background:var(--aws);border-color:var(--aws);color:#000;}
+.job-task.done .task-check{background:var(--job);border-color:var(--job);color:#000;}
+.trade-task.done .task-check{background:var(--trade);border-color:var(--trade);color:#000;}
+
+/* NOTES */
+.notes-area{padding:10px 14px;border-top:1px solid var(--border);}
+.notes-label{font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:5px;}
+.notes-input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:11px;padding:7px 9px;resize:none;height:60px;outline:none;}
+.notes-input:focus{border-color:var(--muted);}
+.notes-input::placeholder{color:var(--muted);}
+
+/* IMP NOTES */
+.imp-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.imp-title{font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--family);}
+.add-btn{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);color:var(--family);font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;padding:6px 12px;border-radius:6px;cursor:pointer;}
+.note-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:10px;position:relative;}
+.note-card.pinned{border-color:rgba(251,191,36,.35);}
+.note-actions{position:absolute;top:10px;right:10px;display:flex;gap:8px;}
+.note-pin{font-size:13px;cursor:pointer;opacity:.5;}
+.note-pin.active{opacity:1;}
+.note-delete{font-size:13px;cursor:pointer;color:var(--danger);opacity:.5;}
+.note-category{font-size:9px;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;}
+.note-text{font-size:13px;font-weight:600;line-height:1.5;color:var(--text);padding-right:44px;}
+.note-date{font-size:9px;color:var(--muted);font-family:'Share Tech Mono',monospace;margin-top:6px;}
+.note-form{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px;}
+.note-form-title{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--family);margin-bottom:10px;}
+.form-row{margin-bottom:8px;}
+.form-label{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:4px;display:block;}
+.form-select,.form-textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:13px;padding:7px 9px;outline:none;}
+.form-textarea{resize:none;height:70px;font-size:12px;font-family:'Share Tech Mono',monospace;}
+.form-actions{display:flex;gap:8px;margin-top:10px;}
+.btn-save{flex:1;padding:9px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);color:var(--family);font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;border-radius:7px;cursor:pointer;}
+.btn-cancel{padding:9px 14px;background:transparent;border:1px solid var(--border);color:var(--muted);font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;border-radius:7px;cursor:pointer;}
+
+/* MISS */
+.miss-header-title{font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--danger);margin-bottom:12px;}
+.miss-filter{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;}
+.miss-chip{padding:5px 10px;background:var(--surface);border:1px solid var(--border);border-radius:20px;font-size:10px;color:var(--muted);cursor:pointer;font-weight:600;letter-spacing:1px;}
+.miss-chip.active{border-color:var(--danger);color:var(--danger);background:rgba(255,68,102,.08);}
+.miss-day{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:8px;}
+.miss-day-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.miss-date{font-family:'Share Tech Mono',monospace;font-size:11px;}
+.miss-score{font-family:'Share Tech Mono',monospace;font-size:11px;}
+.miss-score.good{color:var(--trade);}.miss-score.partial{color:var(--aws);}.miss-score.bad{color:var(--danger);}
+.miss-items{display:flex;flex-wrap:wrap;gap:5px;}
+.miss-tag{font-size:9px;padding:3px 8px;border-radius:12px;font-weight:700;letter-spacing:1px;}
+.done-tag{background:rgba(0,255,136,.08);color:var(--trade);border:1px solid rgba(0,255,136,.15);}
+.miss-tag-bad{background:rgba(255,68,102,.08);color:var(--danger);border:1px solid rgba(255,68,102,.15);}
+.empty-state{text-align:center;padding:30px 20px;color:var(--muted);font-size:13px;letter-spacing:1px;line-height:1.8;}
+
+/* ALARMS PANEL */
+.alarms-intro{background:rgba(255,153,0,.05);border:1px solid rgba(255,153,0,.15);border-radius:10px;padding:12px 14px;margin-bottom:14px;}
+.alarms-intro-title{font-size:12px;font-weight:700;color:var(--aws);letter-spacing:1px;margin-bottom:6px;}
+.alarms-intro-text{font-size:11px;color:var(--muted);line-height:1.7;font-family:'Share Tech Mono',monospace;}
+.alarm-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;}
+.alarm-icon{font-size:20px;flex-shrink:0;}
+.alarm-info{flex:1;}
+.alarm-name{font-size:13px;font-weight:700;}
+.alarm-time-display{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--aws);margin-top:2px;}
+.set-alarm-btn{display:flex;align-items:center;gap:5px;background:rgba(255,153,0,.1);border:1px solid rgba(255,153,0,.25);color:var(--aws);font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;padding:7px 12px;border-radius:7px;cursor:pointer;text-decoration:none;letter-spacing:1px;white-space:nowrap;}
+.set-alarm-btn:active{background:rgba(255,153,0,.2);}
+
+/* WEEK */
+.week-label{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:16px;}
+.day-cell{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 3px;text-align:center;}
+.day-cell.today{border-color:var(--aws);}
+.day-name{font-size:8px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px;}
+.day-score{font-family:'Share Tech Mono',monospace;font-size:13px;font-weight:700;color:var(--muted);}
+.day-cell.full .day-score{color:var(--trade);}
+.day-cell.partial .day-score{color:var(--aws);}
+.day-cell.missed .day-score{color:var(--danger);}
+.vision-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px 14px;margin-bottom:10px;}
+.vision-title{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:9px;}
+.vision-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.vision-row:last-child{border-bottom:none;}
+.vision-val{font-size:11px;}
+
+.reset-btn{width:100%;padding:12px;background:transparent;border:1px solid var(--border);border-radius:10px;color:var(--muted);font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;cursor:pointer;margin-top:10px;}
+.mantra{text-align:center;margin-top:22px;font-size:11px;color:var(--muted);letter-spacing:1px;line-height:1.9;}
+.mantra strong{color:var(--family);}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Daily Mission</h1>
+  <div class="date-display" id="dateDisplay"></div>
+</div>
+
+<div class="promise-banner">
+  <div class="promise-name">🌟 Vikku's Future 🌟</div>
+  <div class="promise-sub">4 years of discipline = her entire life changed.</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('today')">Today</div>
+  <div class="tab" onclick="switchTab('focus')">Focus</div>
+  <div class="tab" onclick="switchTab('notes')">Notes</div>
+  <div class="tab" onclick="switchTab('miss')">Missed</div>
+  <div class="tab" onclick="switchTab('alarms')">Alarms</div>
+  <div class="tab" onclick="switchTab('week')">Week</div>
+</div>
+
+<div class="progress-section">
+  <div class="progress-label"><span>Daily Progress</span><span id="progressText">0 / 0 done</span></div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+</div>
+
+<div class="streak-row">
+  <div class="streak-card s-yoga"><div class="streak-num" id="yogaStreak">0</div><div class="streak-label">Yoga</div></div>
+  <div class="streak-card s-aws"><div class="streak-num" id="awsStreak">0</div><div class="streak-label">AWS</div></div>
+  <div class="streak-card s-job"><div class="streak-num" id="jobStreak">0</div><div class="streak-label">Jobs</div></div>
+  <div class="streak-card s-trade"><div class="streak-num" id="tradeStreak">0</div><div class="streak-label">Clean</div></div>
+</div>
+
+<div class="all-done" id="allDone">
+  <div class="all-done-emoji">🔥</div>
+  <div class="all-done-text">VIKKU IS PROUD TODAY</div>
+  <div class="all-done-sub">Full mission complete. Rest well. Do it again tomorrow.</div>
+</div>
+
+<!-- TODAY -->
+<div class="panel active" id="panel-today">
+  <div class="timeline-wrap" id="timeline"></div>
+
+  <!-- OTHER TASKS -->
+  <div class="other-section">
+    <div class="other-header">
+      <div class="other-title">📋 Other Tasks & Follow Ups</div>
+    </div>
+    <div id="otherTaskList"></div>
+    <div class="other-input-row">
+      <input class="other-input" id="otherInput" placeholder="Add a task or follow up..." onkeydown="if(event.key==='Enter')addOtherTask()">
+      <button class="other-add-btn" onclick="addOtherTask()">+ Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOCUS -->
+<div class="panel" id="panel-focus">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-dot" style="background:var(--aws);box-shadow:0 0 8px var(--aws)"></div>
+      <div class="section-title" style="color:var(--aws)">AWS Learning</div>
+      <div class="section-badge">5–7 AM + 10:45 AM</div>
+    </div>
+    <div class="task-list">
+      <div class="task-item aws-task" data-id="aws1" onclick="toggleTask(this)">
+        <div class="task-check">✓</div>
+        <div class="task-text">Study 1 AWS topic deeply<span class="task-sub">EC2 / S3 / IAM / VPC / Lambda / RDS...</span></div>
+      </div>
+      <div class="task-item aws-task" data-id="aws2" onclick="toggleTask(this)">
+        <div class="task-check">✓</div>
+        <div class="task-text">Hands-on practice<span class="task-sub">Console / CLI / build something small</span></div>
+      </div>
+      <div class="task-item aws-task" data-id="aws3" onclick="toggleTask(this)">
+        <div class="task-check">✓</div>
+        <div class="task-text">Write what I learned<span class="task-sub">Go to Notes tab and write it</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-dot" style="background:var(--job);box-shadow:0 0 8px var(--job)"></div>
+      <div class="section-title" style="color:var(--job)">Job Switch</div>
+      <div class="section-badge">5–6 PM + 10–10:30 PM</div>
+    </div>
+    <div class="task-list">
+      <div class="task-item job-task" data-id="job1" onclick="toggleTask(this)">
+        <div class="task-check">✓</div>
+        <div class="task-text">Apply to 1 job<span class="task-sub">LinkedIn / Naukri / company pages</span></div>
+      </div>
+      <div class="task-item job-task" data-id="job2" onclick="toggleTask(this)">
+        <div class="task-check">✓</div>
+        <div class="task-text">1 LinkedIn action<span class="task-sub">Connect / message recruiter / engage</span></div>
+      </div>
+      <div class="task-item job-task" data-id="job3" onclick="toggleTask(this)">
+        <div class="task-check">✓</div>
+        <div class="task-text">Follow up or profile update<span class="task-sub">One small improvement every day</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-dot" style="background:var(--trade);box-shadow:0 0 8px var(--trade)"></div>
+      <div class="section-title" style="color:var(--trade)">Trading Discipline</div>
+      <div class="section-badge">Mentor Calls Only</div>
+    </div>
+    <div class="task-list">
+      <div class="task-item trade-task" data-id="trade1" onclick="toggleTask(this)">
+        <div class="task-check">✓</div>
+        <div class="task-text">Only mentor-approved trades<span class="task-sub">Zero independent calls</span></div>
+      </div>
+      <div class="task-item trade-task" data-id="trade2" onclick="toggleTask(this)">
+        <div class="task-check">✓</div>
+        <div class="task-text">Zero betting / casino<span class="task-sub">Promise kept. For Vikku. ✓</span></div>
+      </div>
+      <div class="task-item trade-task" data-id="trade3" onclick="toggleTask(this)">
+        <div class="task-check">✓</div>
+        <div class="task-text">Log P&L honestly<span class="task-sub">Go to Notes tab and log it</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTES -->
+<div class="panel" id="panel-notes">
+  <div class="section" style="margin-bottom:12px">
+    <div class="section-header">
+      <div class="section-dot" style="background:var(--aws)"></div>
+      <div class="section-title" style="color:var(--aws)">Today's AWS Notes</div>
+    </div>
+    <div class="notes-area">
+      <textarea class="notes-input" id="awsNotes" placeholder="What did you learn today? Write in your own words..."></textarea>
+    </div>
+  </div>
+  <div class="section" style="margin-bottom:16px">
+    <div class="section-header">
+      <div class="section-dot" style="background:var(--trade)"></div>
+      <div class="section-title" style="color:var(--trade)">Today's Trading Log</div>
+    </div>
+    <div class="notes-area">
+      <textarea class="notes-input" id="tradeNotes" placeholder="Mentor call? Trade? P&L? Be honest..."></textarea>
+    </div>
+  </div>
+
+  <div class="imp-header">
+    <div class="imp-title">📌 Important Notes</div>
+    <button class="add-btn" onclick="toggleNoteForm()">+ Add</button>
+  </div>
+  <div class="note-form" id="noteForm" style="display:none">
+    <div class="note-form-title">New Important Note</div>
+    <div class="form-row">
+      <label class="form-label">Category</label>
+      <select class="form-select" id="noteCategory">
+        <option value="aws">☁️ AWS Learning</option>
+        <option value="job">💼 Job Search</option>
+        <option value="trade">📈 Trading</option>
+        <option value="goal">🎯 Goal / Vision</option>
+        <option value="personal">💛 Personal</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Note</label>
+      <textarea class="form-textarea" id="noteText" placeholder="Write your important note..."></textarea>
+    </div>
+    <div class="form-actions">
+      <button class="btn-cancel" onclick="toggleNoteForm()">Cancel</button>
+      <button class="btn-save" onclick="saveNote()">Save Note</button>
+    </div>
+  </div>
+  <div id="notesList"></div>
+</div>
+
+<!-- MISSED -->
+<div class="panel" id="panel-miss">
+  <div class="miss-header-title">⚠️ Miss Tracker</div>
+  <div class="miss-filter">
+    <div class="miss-chip active" onclick="filterMiss('all',this)">All</div>
+    <div class="miss-chip" onclick="filterMiss('aws',this)">AWS</div>
+    <div class="miss-chip" onclick="filterMiss('job',this)">Jobs</div>
+    <div class="miss-chip" onclick="filterMiss('trade',this)">Trading</div>
+    <div class="miss-chip" onclick="filterMiss('yoga',this)">Yoga</div>
+  </div>
+  <div id="missList"></div>
+</div>
+
+<!-- ALARMS -->
+<div class="panel" id="panel-alarms">
+  <div class="alarms-intro">
+    <div class="alarms-intro-title">🔔 How to Set Alarms</div>
+    <div class="alarms-intro-text">
+      Tap "SET ALARM" on any task below.<br>
+      It opens your phone's Clock app directly with the time ready.<br>
+      Just tap Save in your Clock app — done! ✅<br><br>
+      These are real device alarms — they ring even when your phone is locked.
+    </div>
+  </div>
+  <div id="alarmsList"></div>
+</div>
+
+<!-- WEEK -->
+<div class="panel" id="panel-week">
+  <div class="week-label">This Week — Daily Completion</div>
+  <div class="week-grid" id="weekGrid"></div>
+  <div class="vision-card">
+    <div class="vision-title" style="color:var(--aws)">⚡ Weekend Plan</div>
+    <div class="vision-row"><span>☁️ AWS Deep Learning</span><span class="vision-val" style="color:var(--aws)">3 hrs</span></div>
+    <div class="vision-row"><span>💼 Job Apply Deep Dive</span><span class="vision-val" style="color:var(--job)">3 hrs</span></div>
+    <div class="vision-row"><span>🏋️ Gym</span><span class="vision-val" style="color:var(--gym)">As usual</span></div>
+    <div class="vision-row"><span>🌟 Family — Vikku</span><span class="vision-val" style="color:var(--family)">Priority</span></div>
+  </div>
+  <div class="vision-card">
+    <div class="vision-title" style="color:var(--family)">🎯 4-Year Vision</div>
+    <div class="vision-row"><span>Year 1</span><span class="vision-val" style="color:var(--aws)">AWS Certified + Job Switch</span></div>
+    <div class="vision-row"><span>Year 2</span><span class="vision-val" style="color:var(--job)">Senior Role + Higher Salary</span></div>
+    <div class="vision-row"><span>Year 3</span><span class="vision-val" style="color:var(--trade)">Debt Cleared + Savings Built</span></div>
+    <div class="vision-row"><span>Year 4</span><span class="vision-val" style="color:var(--family)">Vikku's Future Secured 🌟</span></div>
+  </div>
+</div>
+
+<button class="reset-btn" onclick="resetDay()">↺ New Day Reset</button>
+<div class="mantra">
+  "3 crore lost doesn't define me.<br>
+  <strong>What I do today defines me.</strong><br>
+  One routine. One day. For Vikku."
+</div>
+
+<script>
+const SCHEDULE = [
+  {id:'yoga',   time:'4:30–5:00 AM',   icon:'🧘', title:'Yoga',              desc:'Mind reset. Breathe. Begin.',         type:'yoga',   alarm:'04:30'},
+  {id:'aws1b',  time:'5:00–7:00 AM',   icon:'☁️', title:'AWS Learning',      desc:'Study + hands-on. The future.',       type:'aws',    alarm:'05:00'},
+  {id:'vikku',  time:'7:00–9:00 AM',   icon:'🌟', title:'Vikku Time',        desc:'School. Your reason for everything.', type:'family', alarm:'07:00'},
+  {id:'gym',    time:'9:00–10:00 AM',  icon:'🏋️', title:'Gym',               desc:'Energy for the day.',                 type:'gym',    alarm:'09:00'},
+  {id:'aws2b',  time:'10:45–11:30 AM', icon:'⚡', title:'AWS Practice',      desc:'Hands-on. Console / CLI.',            type:'aws',    alarm:'10:45'},
+  {id:'office', time:'2:00–4:00 PM',   icon:'💻', title:'Office Work',       desc:'Current income. Do it well.',         type:'office', alarm:'14:00'},
+  {id:'follow', time:'4:00–5:00 PM',   icon:'📞', title:'Calls & Follow Up', desc:'Payments. Land. All follow-ups.',     type:'trade',  alarm:'16:00'},
+  {id:'jobs',   time:'5:00–6:00 PM',   icon:'💼', title:'Job Apply',         desc:'Apply + LinkedIn. Stay consistent.',  type:'job',    alarm:'17:00'},
+  {id:'off2',   time:'6:00–10:00 PM',  icon:'💻', title:'Office Continued',  desc:'Stay focused. Deliver quality.',      type:'office', alarm:'18:00'},
+  {id:'jfollow',time:'10:00–10:30 PM', icon:'📋', title:'Job Follow Up',     desc:'Check replies. Send follow-ups.',     type:'job',    alarm:'22:00'},
+];
+
+const CATS = {aws:'☁️ AWS',job:'💼 Job',trade:'📈 Trade',goal:'🎯 Goal',personal:'💛 Personal'};
+const CAT_COLORS = {aws:'var(--aws)',job:'var(--job)',trade:'var(--trade)',goal:'var(--family)',personal:'var(--yoga)'};
+const FIXED_TASKS = 9;
+let missFilter = 'all';
+
+function getToday(){return new Date().toISOString().split('T')[0];}
+function fresh(){return{date:getToday(),blocks:{},tasks:{},otherTasks:[],awsNotes:'',tradeNotes:''};}
+
+function loadState(){
+  try{
+    const s=JSON.parse(localStorage.getItem('missionV5')||'{}');
+    if(s.date!==getToday()){updateStreaks(s);saveDayHistory(s);return fresh();}
+    return s;
+  }catch(e){return fresh();}
+}
+function save(){localStorage.setItem('missionV5',JSON.stringify(state));}
+
+function getTotal(){return SCHEDULE.length + FIXED_TASKS + (state.otherTasks||[]).length;}
+
+function saveDayHistory(prev){
+  if(!prev||!prev.date)return;
+  const hist=JSON.parse(localStorage.getItem('dayHistV5')||'[]');
+  const b=prev.blocks||{},t=prev.tasks||{},o=prev.otherTasks||[];
+  const total=SCHEDULE.length+FIXED_TASKS+o.length;
+  const score=Object.values(b).filter(Boolean).length+Object.values(t).filter(Boolean).length+o.filter(x=>x.done).length;
+  const entry={date:prev.date,blocks:Object.keys(b).filter(k=>b[k]),tasks:Object.keys(t).filter(k=>t[k]),otherDone:o.filter(x=>x.done).length,otherTotal:o.length,score,total};
+  const idx=hist.findIndex(h=>h.date===prev.date);
+  if(idx>=0)hist[idx]=entry;else hist.push(entry);
+  if(hist.length>60)hist.shift();
+  localStorage.setItem('dayHistV5',JSON.stringify(hist));
+}
+
+function updateStreaks(prev){
+  if(!prev||!prev.tasks)return;
+  const st=JSON.parse(localStorage.getItem('streaksV5')||'{"yoga":0,"aws":0,"job":0,"trade":0}');
+  const t=prev.tasks,b=prev.blocks||{};
+  if(b.yoga)st.yoga++;else st.yoga=0;
+  if(t.aws1&&t.aws2&&t.aws3)st.aws++;else st.aws=0;
+  if(t.job1&&t.job2&&t.job3)st.job++;else st.job=0;
+  if(t.trade1&&t.trade2&&t.trade3)st.trade++;else st.trade=0;
+  localStorage.setItem('streaksV5',JSON.stringify(st));
+}
+
+function renderStreaks(){
+  const st=JSON.parse(localStorage.getItem('streaksV5')||'{"yoga":0,"aws":0,"job":0,"trade":0}');
+  document.getElementById('yogaStreak').textContent=st.yoga;
+  document.getElementById('awsStreak').textContent=st.aws;
+  document.getElementById('jobStreak').textContent=st.job;
+  document.getElementById('tradeStreak').textContent=st.trade;
+}
+
+let state=loadState();
+
+// TIMELINE
+function buildTimeline(){
+  const tl=document.getElementById('timeline');tl.innerHTML='';
+  SCHEDULE.forEach(item=>{
+    const done=!!state.blocks[item.id];
+    const div=document.createElement('div');
+    div.className='time-block'+(done?' done-block':'');
+    div.innerHTML=`
+      <div class="time-col">${item.time.replace(' AM','<br>AM').replace(' PM','<br>PM')}</div>
+      <div class="time-line"></div>
+      <div class="block-card type-${item.type}">
+        <div class="block-icon">${item.icon}</div>
+        <div class="block-info">
+          <div class="block-title">${item.title}</div>
+          <div class="block-desc">${item.desc}</div>
+        </div>
+        <div class="block-right">
+          <div class="block-check" onclick="toggleBlock('${item.id}',this.closest('.time-block'))">${done?'✓':''}</div>
+        </div>
+      </div>`;
+    tl.appendChild(div);
+  });
+}
+
+function toggleBlock(id,el){
+  state.blocks[id]=!state.blocks[id];
+  el.classList.toggle('done-block',state.blocks[id]);
+  el.querySelector('.block-check').textContent=state.blocks[id]?'✓':'';
+  save();updateProgress();
+}
+
+// OTHER TASKS
+function renderOtherTasks(){
+  const list=document.getElementById('otherTaskList');
+  const tasks=state.otherTasks||[];
+  if(!tasks.length){list.innerHTML='<div class="other-empty">No tasks yet — add follow ups, calls, errands...</div>';return;}
+  list.innerHTML=tasks.map((t,i)=>`
+    <div class="other-task-item ${t.done?'done':''}">
+      <div class="other-check" onclick="toggleOther(${i})">${t.done?'✓':''}</div>
+      <div class="other-task-text" onclick="toggleOther(${i})">${t.text}</div>
+      <div class="other-del" onclick="deleteOther(${i})">✕</div>
+    </div>`).join('');
+}
+
+function addOtherTask(){
+  const inp=document.getElementById('otherInput');
+  const text=inp.value.trim();if(!text)return;
+  if(!state.otherTasks)state.otherTasks=[];
+  state.otherTasks.push({text,done:false});
+  inp.value='';save();renderOtherTasks();updateProgress();
+}
+
+function toggleOther(i){
+  state.otherTasks[i].done=!state.otherTasks[i].done;
+  save();renderOtherTasks();updateProgress();
+}
+
+function deleteOther(i){
+  state.otherTasks.splice(i,1);
+  save();renderOtherTasks();updateProgress();
+}
+
+// FOCUS TASKS
+function toggleTask(el){
+  const id=el.dataset.id;state.tasks[id]=!state.tasks[id];
+  el.classList.toggle('done',state.tasks[id]);save();updateProgress();
+}
+
+function updateProgress(){
+  const bd=Object.values(state.blocks).filter(Boolean).length;
+  const td=Object.values(state.tasks).filter(Boolean).length;
+  const od=(state.otherTasks||[]).filter(t=>t.done).length;
+  const total=getTotal();const done=bd+td+od;
+  const pct=total>0?Math.round((done/total)*100):0;
+  document.getElementById('progressFill').style.width=pct+'%';
+  document.getElementById('progressText').textContent=done+' / '+total+' done';
+  document.getElementById('allDone').classList.toggle('show',done>0&&done===total);
+}
+
+// ALARMS TAB — opens phone clock app
+function buildAlarmsList(){
+  const list=document.getElementById('alarmsList');
+  list.innerHTML=SCHEDULE.map(item=>{
+    const[h,m]=item.alarm.split(':');
+    const hh=parseInt(h),mm=parseInt(m);
+    // Intent URL for Android clock, fallback for iOS
+    const androidUrl=`intent://alarm#Intent;scheme=android-alarm;S.android.intent.extra.alarm.HOUR=${hh};S.android.intent.extra.alarm.MINUTES=${mm};S.android.intent.extra.alarm.SKIP_UI=false;S.android.intent.extra.alarm.MESSAGE=${encodeURIComponent(item.title)};end`;
+    // Google Clock deep link
+    const clockUrl=`https://clock.google.com/`;
+    return`<div class="alarm-item">
+      <div class="alarm-icon">${item.icon}</div>
+      <div class="alarm-info">
+        <div class="alarm-name">${item.title}</div>
+        <div class="alarm-time-display">⏰ ${item.alarm}</div>
+      </div>
+      <a class="set-alarm-btn" onclick="openAlarm('${item.alarm}','${item.title}')">SET ALARM</a>
+    </div>`;
+  }).join('');
+}
+
+function openAlarm(time,title){
+  const[h,m]=time.split(':').map(Number);
+  const ampm=h>=12?'PM':'AM';
+  const h12=h===0?12:h>12?h-12:h;
+  const mStr=m.toString().padStart(2,'0');
+  // Try Android intent first
+  const intentUrl=`intent://alarm#Intent;scheme=android-alarm;S.android.intent.extra.alarm.HOUR=${h};S.android.intent.extra.alarm.MINUTES=${m};S.android.intent.extra.alarm.SKIP_UI=false;S.android.intent.extra.alarm.MESSAGE=${encodeURIComponent(title)};end`;
+  // Show instructions
+  const msg=`Set alarm for ${h12}:${mStr} ${ampm} — ${title}\n\nOpening your Clock app...\n\nIf it doesn't open automatically:\n1. Open your Clock app\n2. Add alarm at ${h12}:${mStr} ${ampm}\n3. Label it: ${title}`;
+  alert(msg);
+  window.location.href=intentUrl;
+}
+
+// NOTES
+function toggleNoteForm(){
+  const f=document.getElementById('noteForm');
+  f.style.display=f.style.display==='none'?'block':'none';
+  if(f.style.display==='block')document.getElementById('noteText').focus();
+}
+function saveNote(){
+  const text=document.getElementById('noteText').value.trim();if(!text)return;
+  const cat=document.getElementById('noteCategory').value;
+  const notes=JSON.parse(localStorage.getItem('impNotesV2')||'[]');
+  notes.unshift({id:Date.now(),cat,text,date:new Date().toLocaleDateString('en-IN'),pinned:false});
+  localStorage.setItem('impNotesV2',JSON.stringify(notes));
+  document.getElementById('noteText').value='';
+  document.getElementById('noteForm').style.display='none';
+  renderNotes();
+}
+function deleteNote(id){
+  let notes=JSON.parse(localStorage.getItem('impNotesV2')||'[]');
+  notes=notes.filter(n=>n.id!==id);
+  localStorage.setItem('impNotesV2',JSON.stringify(notes));renderNotes();
+}
+function pinNote(id){
+  let notes=JSON.parse(localStorage.getItem('impNotesV2')||'[]');
+  const n=notes.find(n=>n.id===id);if(n)n.pinned=!n.pinned;
+  notes.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
+  localStorage.setItem('impNotesV2',JSON.stringify(notes));renderNotes();
+}
+function renderNotes(){
+  const notes=JSON.parse(localStorage.getItem('impNotesV2')||'[]');
+  const list=document.getElementById('notesList');
+  if(!notes.length){list.innerHTML='<div class="empty-state">No important notes yet.<br>Tap + Add to start.</div>';return;}
+  list.innerHTML=notes.map(n=>`
+    <div class="note-card ${n.pinned?'pinned':''}">
+      <div class="note-actions">
+        <span class="note-pin ${n.pinned?'active':''}" onclick="pinNote(${n.id})">${n.pinned?'📌':'📍'}</span>
+        <span class="note-delete" onclick="deleteNote(${n.id})">🗑</span>
+      </div>
+      <div class="note-category" style="color:${CAT_COLORS[n.cat]}">${CATS[n.cat]}</div>
+      <div class="note-text">${n.text}</div>
+      <div class="note-date">${n.date}</div>
+    </div>`).join('');
+}
+
+// MISS
+function filterMiss(f,el){
+  missFilter=f;
+  document.querySelectorAll('.miss-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');renderMiss();
+}
+
+const BLOCK_LABELS={yoga:'🧘 Yoga',aws1b:'☁️ AWS Learn',vikku:'🌟 Vikku',gym:'🏋️ Gym',aws2b:'⚡ AWS Practice',office:'💻 Office',follow:'📞 Follow Up',jobs:'💼 Job Apply',off2:'💻 Office PM',jfollow:'📋 Job Follow'};
+const TASK_LABELS={aws1:'☁️ AWS Study',aws2:'⚡ AWS Hands-on',aws3:'📝 AWS Notes',job1:'💼 Apply Job',job2:'🔗 LinkedIn',job3:'📋 Job Follow',trade1:'📈 Mentor Trade',trade2:'🚫 No Betting',trade3:'📊 P&L Log'};
+
+function renderMiss(){
+  const hist=JSON.parse(localStorage.getItem('dayHistV5')||'[]');
+  const list=document.getElementById('missList');
+  const b=state.blocks||{},t=state.tasks||{},o=state.otherTasks||[];
+  const todayEntry={date:getToday(),blocks:Object.keys(b).filter(k=>b[k]),tasks:Object.keys(t).filter(k=>t[k]),score:Object.values(b).filter(Boolean).length+Object.values(t).filter(Boolean).length+o.filter(x=>x.done).length,total:getTotal()};
+  const allDays=[todayEntry,...hist].sort((a,b2)=>b2.date.localeCompare(a.date));
+  if(!allDays.length){list.innerHTML='<div class="empty-state">No history yet.<br>Start tracking daily!</div>';return;}
+  const filtered=allDays.filter(d=>{
+    if(missFilter==='all')return true;
+    if(missFilter==='aws')return!(d.tasks||[]).includes('aws1')||!(d.tasks||[]).includes('aws2');
+    if(missFilter==='job')return!(d.tasks||[]).includes('job1')||!(d.tasks||[]).includes('job2');
+    if(missFilter==='trade')return!(d.tasks||[]).includes('trade1')||!(d.tasks||[]).includes('trade2');
+    if(missFilter==='yoga')return!(d.blocks||[]).includes('yoga');
+    return true;
+  });
+  if(!filtered.length){list.innerHTML='<div class="empty-state" style="color:var(--trade)">✅ No misses here!<br>Keep it up!</div>';return;}
+  list.innerHTML=filtered.map(d=>{
+    const pct=d.total>0?Math.round((d.score/d.total)*100):0;
+    const cls=pct>=80?'good':pct>=50?'partial':'bad';
+    const doneB=d.blocks||[],doneT=d.tasks||[];
+    const missedB=Object.keys(BLOCK_LABELS).filter(b=>!doneB.includes(b));
+    const missedT=Object.keys(TASK_LABELS).filter(t=>!doneT.includes(t));
+    const isToday=d.date===getToday();
+    return`<div class="miss-day">
+      <div class="miss-day-header">
+        <div class="miss-date">${isToday?'🔵 TODAY':''}  ${d.date}</div>
+        <div class="miss-score ${cls}">${d.score}/${d.total} (${pct}%)</div>
+      </div>
+      <div class="miss-items">
+        ${doneB.map(b=>`<span class="miss-tag done-tag">${BLOCK_LABELS[b]||b}</span>`).join('')}
+        ${doneT.map(t=>`<span class="miss-tag done-tag">${TASK_LABELS[t]||t}</span>`).join('')}
+        ${missedB.map(b=>`<span class="miss-tag miss-tag-bad">✗ ${BLOCK_LABELS[b]||b}</span>`).join('')}
+        ${missedT.map(t=>`<span class="miss-tag miss-tag-bad">✗ ${TASK_LABELS[t]||t}</span>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// WEEK
+function buildWeekGrid(){
+  const grid=document.getElementById('weekGrid');grid.innerHTML='';
+  const hist=JSON.parse(localStorage.getItem('dayHistV5')||'[]');
+  const days=['Su','Mo','Tu','We','Th','Fr','Sa'];
+  const today=new Date();
+  for(let i=6;i>=0;i--){
+    const d=new Date(today);d.setDate(today.getDate()-i);
+    const ds=d.toISOString().split('T')[0];
+    const isToday=ds===getToday();
+    const entry=isToday?null:hist.find(h=>h.date===ds);
+    const b=state.blocks||{},t=state.tasks||{},o=state.otherTasks||[];
+    const score=isToday?Object.values(b).filter(Boolean).length+Object.values(t).filter(Boolean).length+o.filter(x=>x.done).length:(entry?entry.score:null);
+    const total=isToday?getTotal():(entry?entry.total:SCHEDULE.length+FIXED_TASKS);
+    const full=score!==null&&score>=Math.round(total*.8);
+    const partial=score!==null&&score>0&&!full;
+    const missed=score!==null&&score===0;
+    const cell=document.createElement('div');
+    cell.className='day-cell'+(isToday?' today':'')+(full?' full':'')+(partial?' partial':'')+(missed?' missed':'');
+    cell.innerHTML=`<div class="day-name">${days[d.getDay()]}</div><div class="day-score">${score!==null?score:'–'}</div>`;
+    grid.appendChild(cell);
+  }
+}
+
+function switchTab(tab){
+  document.querySelectorAll('.tab').forEach((t,i)=>{t.classList.toggle('active',['today','focus','notes','miss','alarms','week'][i]===tab);});
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+tab).classList.add('active');
+  if(tab==='week')buildWeekGrid();
+  if(tab==='miss')renderMiss();
+  if(tab==='notes')renderNotes();
+  if(tab==='alarms')buildAlarmsList();
+}
+
+function renderAll(){
+  buildTimeline();
+  renderOtherTasks();
+  document.querySelectorAll('.task-item').forEach(el=>{el.classList.toggle('done',!!state.tasks[el.dataset.id]);});
+  document.getElementById('awsNotes').value=state.awsNotes||'';
+  document.getElementById('tradeNotes').value=state.tradeNotes||'';
+  updateProgress();renderStreaks();
+}
+
+function resetDay(){
+  if(!confirm('Reset for a new day?'))return;
+  updateStreaks(state);saveDayHistory(state);
+  state=fresh();save();renderAll();
+}
+
+// DATE
+const now=new Date();
+document.getElementById('dateDisplay').textContent=now.toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).toUpperCase();
+
+document.getElementById('awsNotes').addEventListener('input',e=>{state.awsNotes=e.target.value;save();});
+document.getElementById('tradeNotes').addEventListener('input',e=>{state.tradeNotes=e.target.value;save();});
+
+renderAll();
+</script>
+</body>
+</html>
